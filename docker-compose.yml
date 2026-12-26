@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secfilings_dev}
       POSTGRES_DB: ${POSTGRES_DB:-secfilings}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./backend/init-scripts:/docker-entrypoint-initdb.d
@@ -37,8 +37,8 @@ services:
         soft: -1
         hard: -1
     ports:
-      - "${ELASTICSEARCH_PORT:-9200}:9200"
-      - "9300:9300"
+      - "127.0.0.1:${ELASTICSEARCH_PORT:-9200}:9200"
+      - "127.0.0.1:9300:9300"
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
     healthcheck:
@@ -55,7 +55,7 @@ services:
     image: redis:7-alpine
     container_name: sec-filings-redis
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis-data:/data
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_dev_password}
@@ -80,10 +80,11 @@ services:
       - REDIS_URL=redis://:${REDIS_PASSWORD:-redis_dev_password}@redis:6379/0
       - ELASTICSEARCH_URL=http://elasticsearch:9200
       - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-production}
+      - API_KEY=${API_KEY:-}
       - ENVIRONMENT=${ENVIRONMENT:-development}
       - DEBUG=${DEBUG:-True}
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
       - ./backend/logs:/app/logs
@@ -165,7 +166,7 @@ services:
       - NODE_ENV=${NODE_ENV:-development}
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     volumes:
       - ./frontend:/app
       - /app/node_modules
