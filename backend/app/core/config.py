@@ -72,6 +72,9 @@ class Settings(BaseSettings):
 
     # Security
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    # Key that callers must send in the X-API-Key header to create, change
+    # or delete data. When it is not set, all write endpoints are refused.
+    API_KEY: Optional[str] = None
 
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [

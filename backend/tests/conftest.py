@@ -9,7 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.core.database import Base
-from app.api.deps import get_db  # Import from deps, not database
+from app.api.deps import get_db, require_api_key  # Import from deps, not database
 from app.main import app
 
 
@@ -81,6 +81,9 @@ async def test_app(db_session: AsyncSession):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    # Write endpoints need an API key; these tests exercise the handlers,
+    # so the guard is switched off here. tests/test_write_auth.py covers it.
+    app.dependency_overrides[require_api_key] = lambda: None
 
     yield app
 

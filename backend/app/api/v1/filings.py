@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_api_key
 from app.core.config import settings
 from app.schemas.filing import (
     Filing,
@@ -145,7 +145,7 @@ async def get_filing(
     )
 
 
-@router.post("", response_model=Filing, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=Filing, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_api_key)])
 async def create_filing(
     filing_in: FilingCreate,
     session: AsyncSession = Depends(get_db),
@@ -180,7 +180,7 @@ async def create_filing(
     return filing
 
 
-@router.patch("/{filing_id}", response_model=Filing)
+@router.patch("/{filing_id}", response_model=Filing, dependencies=[Depends(require_api_key)])
 async def update_filing(
     filing_id: int,
     filing_in: FilingUpdate,
@@ -212,7 +212,7 @@ async def update_filing(
     return filing
 
 
-@router.delete("/{filing_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{filing_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_api_key)])
 async def delete_filing(
     filing_id: int,
     session: AsyncSession = Depends(get_db),

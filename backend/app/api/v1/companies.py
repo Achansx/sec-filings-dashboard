@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_api_key
 from app.schemas.company import (
     Company,
     CompanyCreate,
@@ -103,7 +103,7 @@ async def get_company(
     )
 
 
-@router.post("", response_model=Company, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=Company, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_api_key)])
 async def create_company(
     company_in: CompanyCreate,
     session: AsyncSession = Depends(get_db),
@@ -135,7 +135,7 @@ async def create_company(
     return company
 
 
-@router.patch("/{cik}", response_model=Company)
+@router.patch("/{cik}", response_model=Company, dependencies=[Depends(require_api_key)])
 async def update_company(
     cik: str,
     company_in: CompanyUpdate,
@@ -167,7 +167,7 @@ async def update_company(
     return company
 
 
-@router.delete("/{cik}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{cik}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_api_key)])
 async def delete_company(
     cik: str,
     session: AsyncSession = Depends(get_db),
